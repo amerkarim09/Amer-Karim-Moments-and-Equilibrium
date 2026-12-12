@@ -6,8 +6,8 @@ masses. Every number on the page comes from `lib.js`, the file the test suite ru
 
 Built by **Amer Karim**.
 
-- Live page: https://amerkarim114-hab.github.io/Amer-Karim-Moments-Equilibrium/
-- Source: https://github.com/amerkarim114-hab/Amer-Karim-Moments-Equilibrium
+- Live page: https://amerkarim09.github.io/Amer-Karim-Moments-and-Equilibrium/
+- Source: https://github.com/amerkarim09/Amer-Karim-Moments-and-Equilibrium
 
 ## The rules it applies
 
