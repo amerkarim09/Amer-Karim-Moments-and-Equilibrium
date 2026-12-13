@@ -8,8 +8,8 @@
   function clean(x) { return Math.abs(x) < 1e-12 ? 0 : x; }
   // moment of a force: F d sin(theta), theta = angle between the force and the line from the pivot
   function moment(F, d, angleDeg) {
-    if (![F, d, angleDeg].every(fin)) return bad('Every value must be a number.');
-    if (d < 0) return bad('The distance from the pivot cannot be negative.');
+    if (![F, d, angleDeg].every(fin)) return bad('كل قيمة يجب أن تكون رقمًا.');
+    if (d < 0) return bad('البعد عن المحور لا يكون سالبًا.');
     var s = Math.sin(angleDeg * Math.PI / 180);
     return { ok: true, moment: clean(F * d * s), arm: clean(d * s) };
   }
@@ -19,12 +19,12 @@
     var lines = String(str).replace(/−/g, '-').split(/\n|;/).map(function (l) { return l.trim(); }).filter(Boolean), out = [];
     for (var i = 0; i < lines.length; i++) {
       var p = lines[i].split(/[\s,]+/).filter(Boolean);
-      if (p.length !== 2) return { ok: false, reason: 'Line ' + (i + 1) + ' needs two numbers: force and position.' };
+      if (p.length !== 2) return { ok: false, reason: 'السطر ' + (i + 1) + ' يحتاج رقمين: القوة والموضع.' };
       var f = Number(p[0]), x = Number(p[1]);
-      if (!fin(f) || !fin(x)) return { ok: false, reason: 'Line ' + (i + 1) + ' has something that is not a number.' };
+      if (!fin(f) || !fin(x)) return { ok: false, reason: 'السطر ' + (i + 1) + ' فيه ما ليس رقمًا.' };
       out.push({ force: f, pos: x });
     }
-    if (!out.length) return { ok: false, reason: 'Enter at least one load.' };
+    if (!out.length) return { ok: false, reason: 'أدخل حملًا واحدًا على الأقل.' };
     return { ok: true, loads: out };
   }
   function netMoment(loads) {
@@ -35,47 +35,47 @@
   // F1 d1 = F2 d2 : give three, get the fourth
   function lever(F1, d1, F2, d2) {
     var given = [F1, d1, F2, d2], missing = [];
-    for (var i = 0; i < 4; i++) { if (given[i] === null || given[i] === undefined || Number.isNaN(given[i])) missing.push(i); else if (!fin(given[i])) return bad('Every value must be a number.'); }
-    if (missing.length !== 1) return bad('Fill three boxes and leave one empty.');
-    if (given.some(function (v) { return fin(v) && v < 0; })) return bad('Forces and distances must be 0 or more here.');
+    for (var i = 0; i < 4; i++) { if (given[i] === null || given[i] === undefined || Number.isNaN(given[i])) missing.push(i); else if (!fin(given[i])) return bad('كل قيمة يجب أن تكون رقمًا.'); }
+    if (missing.length !== 1) return bad('املأ ثلاثة صناديق واترك واحدًا فارغًا.');
+    if (given.some(function (v) { return fin(v) && v < 0; })) return bad('القوى والمسافات هنا يجب أن تكون صفرًا أو أكثر.');
     var m = missing[0], v;
-    if (m === 0) { if (d1 === 0) return bad('d1 cannot be 0 when finding F1.'); v = F2 * d2 / d1; }
-    if (m === 1) { if (F1 === 0) return bad('F1 cannot be 0 when finding d1.'); v = F2 * d2 / F1; }
-    if (m === 2) { if (d2 === 0) return bad('d2 cannot be 0 when finding F2.'); v = F1 * d1 / d2; }
-    if (m === 3) { if (F2 === 0) return bad('F2 cannot be 0 when finding d2.'); v = F1 * d1 / F2; }
+    if (m === 0) { if (d1 === 0) return bad('d1 لا تكون صفرًا عند حساب F1.'); v = F2 * d2 / d1; }
+    if (m === 1) { if (F1 === 0) return bad('F1 لا تكون صفرًا عند حساب d1.'); v = F2 * d2 / F1; }
+    if (m === 2) { if (d2 === 0) return bad('d2 لا تكون صفرًا عند حساب F2.'); v = F1 * d1 / d2; }
+    if (m === 3) { if (F2 === 0) return bad('F2 لا تكون صفرًا عند حساب d2.'); v = F1 * d1 / F2; }
     return { ok: true, unknown: ['F1', 'd1', 'F2', 'd2'][m], value: v };
   }
   // simply supported beam of length L, reactions at x=0 (A) and x=L (B) from point loads (down positive)
   function reactions(L, loads) {
-    if (!fin(L) || L <= 0) return bad('The beam length must be above 0.');
-    for (var i = 0; i < loads.length; i++) if (loads[i].pos < 0 || loads[i].pos > L) return bad('Load ' + (i + 1) + ' is off the beam: positions must be between 0 and ' + L + '.');
+    if (!fin(L) || L <= 0) return bad('طول العارضة يجب أن يكون أكبر من صفر.');
+    for (var i = 0; i < loads.length; i++) if (loads[i].pos < 0 || loads[i].pos > L) return bad('الحمل ' + (i + 1) + ' خارج العارضة: الموضع يجب أن يكون بين 0 و ' + L + '.');
     var total = 0, mA = 0;
     loads.forEach(function (l) { total += l.force; mA += l.force * l.pos; });
     var B = mA / L, A = total - B;
     return { ok: true, A: clean(A), B: clean(B), total: clean(total) };
   }
   function centreOfMass(points) {
-    if (!points.length) return bad('Enter at least one mass.');
+    if (!points.length) return bad('أدخل كتلة واحدة على الأقل.');
     var M = 0, sx = 0, sy = 0;
     for (var i = 0; i < points.length; i++) {
       var p = points[i];
-      if (![p.m, p.x, p.y].every(fin)) return bad('Every value must be a number.');
-      if (p.m < 0) return bad('A mass cannot be negative.');
+      if (![p.m, p.x, p.y].every(fin)) return bad('كل قيمة يجب أن تكون رقمًا.');
+      if (p.m < 0) return bad('الكتلة لا تكون سالبة.');
       M += p.m; sx += p.m * p.x; sy += p.m * p.y;
     }
-    if (M === 0) return bad('The total mass is zero.');
+    if (M === 0) return bad('الكتلة الكلية صفر.');
     return { ok: true, mass: M, x: clean(sx / M), y: clean(sy / M) };
   }
   function parseMasses(str) {
     var lines = String(str).replace(/−/g, '-').split(/\n|;/).map(function (l) { return l.trim(); }).filter(Boolean), out = [];
     for (var i = 0; i < lines.length; i++) {
       var p = lines[i].split(/[\s,]+/).filter(Boolean);
-      if (p.length !== 3) return { ok: false, reason: 'Line ' + (i + 1) + ' needs three numbers: mass, x, y.' };
+      if (p.length !== 3) return { ok: false, reason: 'السطر ' + (i + 1) + ' يحتاج ثلاثة أرقام: الكتلة و x و y.' };
       var m = Number(p[0]), x = Number(p[1]), y = Number(p[2]);
-      if (!fin(m) || !fin(x) || !fin(y)) return { ok: false, reason: 'Line ' + (i + 1) + ' has something that is not a number.' };
+      if (!fin(m) || !fin(x) || !fin(y)) return { ok: false, reason: 'السطر ' + (i + 1) + ' فيه ما ليس رقمًا.' };
       out.push({ m: m, x: x, y: y });
     }
-    if (!out.length) return { ok: false, reason: 'Enter at least one mass.' };
+    if (!out.length) return { ok: false, reason: 'أدخل كتلة واحدة على الأقل.' };
     return { ok: true, points: out };
   }
   return { moment: moment, parseLoads: parseLoads, netMoment: netMoment, lever: lever, reactions: reactions, centreOfMass: centreOfMass, parseMasses: parseMasses };

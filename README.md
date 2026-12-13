@@ -1,5 +1,7 @@
 # Amer Karim - Moments and Equilibrium
 
+The page is Arabic throughout: headings, hints, labels, buttons, table rows and every refusal message. Quantity symbols, equations and units stay Latin inside left-to-right spans, and the direction words the library returns are mapped to Arabic in the page. The Latin name Amer Karim stays in the title tag and the footer.
+
 The Thanawiya statics chapter as a working page: the moment of a force, the net moment on a beam, the
 lever balance, the reactions of a simply supported beam, and the centre of mass of a set of point
 masses. Every number on the page comes from `lib.js`, the file the test suite runs.
